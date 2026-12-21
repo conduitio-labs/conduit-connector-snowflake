@@ -16,6 +16,8 @@ package repository
 
 import (
 	"context"
+	"database/sql"
+	"errors"
 	"fmt"
 	"reflect"
 	"strings"
@@ -55,9 +57,16 @@ func Connect(ctx context.Context, connectionData string) (*Snowflake, error) {
 	return &Snowflake{conn: conn}, nil
 }
 
-// Close conn.
+// Close conn. A connection that is already closed is not an error: the SDK
+// cancels a blocked statement before Teardown, and the driver reports a
+// cancelled statement as a bad connection, which database/sql closes. Teardown
+// must still succeed in that case.
 func (s *Snowflake) Close() error {
-	return s.conn.Close()
+	if err := s.conn.Close(); err != nil && !errors.Is(err, sql.ErrConnDone) {
+		return err
+	}
+
+	return nil
 }
 
 // GetRows get rows with columns offset from table.
