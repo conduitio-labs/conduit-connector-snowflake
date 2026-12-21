@@ -273,7 +273,6 @@ func (s *Snowflake) GetMaxValue(ctx context.Context, table, orderingColumn strin
 func (s *Snowflake) GetPrimaryKeys(ctx context.Context, table string) ([]string, error) {
 	var columns []string
 
-	//nolint:sqlclosecheck // false positive https://github.com/ryanrolds/sqlclosecheck/issues/35
 	rows, err := s.conn.QueryxContext(ctx, fmt.Sprintf(queryGetPrimaryKeys, table))
 	if err != nil {
 		return nil, fmt.Errorf("query get max value: %w", err)
@@ -377,5 +376,5 @@ func buildAddTimestampColumn(table, column string) string {
 }
 
 func isNil(v interface{}) bool {
-	return v == nil || (reflect.ValueOf(v).Kind() == reflect.Ptr && reflect.ValueOf(v).IsNil())
+	return v == nil || (reflect.ValueOf(v).Kind() == reflect.Pointer && reflect.ValueOf(v).IsNil())
 }

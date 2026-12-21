@@ -215,7 +215,7 @@ func (s *SnowflakeCSV) CheckTable(ctx context.Context, operation opencdc.Operati
 	primaryKey string, schema map[string]string,
 ) error {
 	showTablesQuery := fmt.Sprintf(`SHOW TABLES LIKE '%s';`, s.config.Table)
-	res, err := s.db.Query(showTablesQuery)
+	res, err := s.db.QueryContext(ctx, showTablesQuery)
 	if err != nil {
 		return errors.Errorf("failed to check if table exists: %w", err)
 	}
@@ -237,13 +237,13 @@ func (s *SnowflakeCSV) CheckTable(ctx context.Context, operation opencdc.Operati
 
 	sdk.Logger(ctx).Debug().Msgf("executing: %s", showColumnsQuery)
 
-	if _, err := s.db.Exec(showColumnsQuery); err != nil {
+	if _, err := s.db.ExecContext(ctx, showColumnsQuery); err != nil {
 		return errors.Errorf("failed to check if table exists: %w", err)
 	}
 
 	// TODO: wrap in a transaction, this is ugly, but unfortunately recommended by snowflake
 	// https://community.snowflake.com/s/article/Select-the-list-of-columns-in-the-table-without-using-information-schema
-	response, err := s.db.Query(`SELECT "column_name","data_type" FROM TABLE(RESULT_SCAN(LAST_QUERY_ID()));`)
+	response, err := s.db.QueryContext(ctx, `SELECT "column_name","data_type" FROM TABLE(RESULT_SCAN(LAST_QUERY_ID()));`)
 	if err != nil {
 		return errors.Errorf("failed to check if table exists: %w", err)
 	}
@@ -382,7 +382,7 @@ func (s *SnowflakeCSV) upload(ctx context.Context, filename string, buf *bytes.B
 
 	ctx = sf.WithFileStream(ctx, s.compressedBuf)
 	ctx = sf.WithFileTransferOptions(ctx, &sf.SnowflakeFileTransferOptions{
-		RaisePutGetError: true,
+		RaisePutGetError: true, //nolint:staticcheck // deprecated upstream, the new behaviour is what true selects
 	})
 
 	if _, err := s.db.ExecContext(ctx, fmt.Sprintf(

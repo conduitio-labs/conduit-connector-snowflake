@@ -547,12 +547,12 @@ func prepareData(ctx context.Context, conn string) error {
 		return err
 	}
 
-	_, err = db.Exec(fmt.Sprintf(queryCreateTable, testTable))
+	_, err = db.ExecContext(ctx, fmt.Sprintf(queryCreateTable, testTable))
 	if err != nil {
 		return err
 	}
 
-	_, err = db.Exec(fmt.Sprintf(queryInsertSnapshotData, testTable))
+	_, err = db.ExecContext(ctx, fmt.Sprintf(queryInsertSnapshotData, testTable))
 	if err != nil {
 		return err
 	}
@@ -573,7 +573,7 @@ func prepareEmptyTable(ctx context.Context, conn string) error {
 		return err
 	}
 
-	_, err = db.Exec(fmt.Sprintf(queryCreateTable, testTable))
+	_, err = db.ExecContext(ctx, fmt.Sprintf(queryCreateTable, testTable))
 	if err != nil {
 		return err
 	}
@@ -594,12 +594,12 @@ func prepareCDCData(ctx context.Context, conn string) error {
 		return err
 	}
 
-	_, err = db.Exec(fmt.Sprintf(queryDeleteRow, testTable))
+	_, err = db.ExecContext(ctx, fmt.Sprintf(queryDeleteRow, testTable))
 	if err != nil {
 		return err
 	}
 
-	_, err = db.Exec(fmt.Sprintf(queryUpdateRow, testTable))
+	_, err = db.ExecContext(ctx, fmt.Sprintf(queryUpdateRow, testTable))
 	if err != nil {
 		return err
 	}
@@ -620,12 +620,12 @@ func prepareDataInTableWithPKs(ctx context.Context, conn string) error {
 		return err
 	}
 
-	_, err = db.Exec(fmt.Sprintf(queryCreateTableWithPKs, testTable))
+	_, err = db.ExecContext(ctx, fmt.Sprintf(queryCreateTableWithPKs, testTable))
 	if err != nil {
 		return err
 	}
 
-	_, err = db.Exec(fmt.Sprintf(queryInsertSnapshotData, testTable))
+	_, err = db.ExecContext(ctx, fmt.Sprintf(queryInsertSnapshotData, testTable))
 	if err != nil {
 		return err
 	}
@@ -646,17 +646,17 @@ func clearData(ctx context.Context, conn string) error {
 		return err
 	}
 
-	_, err = db.Exec(fmt.Sprintf(queryDeleteTable, testTable))
+	_, err = db.ExecContext(ctx, fmt.Sprintf(queryDeleteTable, testTable))
 	if err != nil {
 		return err
 	}
 
-	_, err = db.Exec(fmt.Sprintf(queryDeleteTable, testTrackingTable))
+	_, err = db.ExecContext(ctx, fmt.Sprintf(queryDeleteTable, testTrackingTable))
 	if err != nil {
 		return err
 	}
 
-	_, err = db.Exec(fmt.Sprintf(queryDeleteStream, testStream))
+	_, err = db.ExecContext(ctx, fmt.Sprintf(queryDeleteStream, testStream))
 	if err != nil {
 		return err
 	}

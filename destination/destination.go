@@ -141,7 +141,7 @@ func (d *Destination) snowflakeDSN() error {
 		Database:         d.config.Database,
 		Schema:           d.config.Schema,
 		Warehouse:        d.config.Warehouse,
-		KeepSessionAlive: true,
+		KeepSessionAlive: true, //nolint:staticcheck // deprecated upstream; removing it changes session behaviour
 		Params: map[string]*string{
 			"TIMEZONE": &utcTZ,
 		},

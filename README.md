@@ -119,6 +119,7 @@ pipelines:
     connectors:
       - id: example
         plugin: "snowflake"
+        type: source
         settings:
           # Table name.
           # Type: string
@@ -210,6 +211,7 @@ pipelines:
     connectors:
       - id: example
         plugin: "snowflake"
+        type: destination
         settings:
           # Compression to use when staging files in Snowflake
           # Type: string
