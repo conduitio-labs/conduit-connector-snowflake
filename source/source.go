@@ -17,6 +17,7 @@ package source
 import (
 	"context"
 	"fmt"
+	"time"
 
 	"github.com/conduitio-labs/conduit-connector-snowflake/source/iterator"
 	"github.com/conduitio/conduit-commons/opencdc"
@@ -36,8 +37,20 @@ func (s *Source) Config() sdk.SourceConfig {
 }
 
 // NewSource initialises a new source.
+//
+// The source stays in passthrough mode (sdk.batch.size and sdk.batch.delay
+// default to 0), as in earlier releases. SDK v0.18 would otherwise default the
+// batch size to 100, which makes the generated connector.yaml and README claim
+// read-ahead batching, and turns it on for anyone who wraps the source in
+// [sdk.SourceWithMiddleware]. Pinning the values here keeps the spec saying "0".
+// Moving to batching is a separate decision.
 func NewSource() sdk.Source {
-	return &Source{}
+	s := &Source{}
+	batchSize, batchDelay := 0, time.Duration(0)
+	s.config.DefaultSourceMiddleware.BatchSize = &batchSize
+	s.config.BatchDelay = &batchDelay
+
+	return s
 }
 
 // Open prepare the plugin to start sending records from the given position.
