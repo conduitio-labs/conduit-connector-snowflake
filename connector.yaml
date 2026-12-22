@@ -108,7 +108,7 @@ specification:
     ## Destination
 
     The Snowflake Destination is still in early stages of development - please use with caution as we are still improving it for initial release.
-  version: v0.4.1
+  version: v0.4.2
   author: Meroxa, Inc.
   source:
     parameters:
@@ -154,9 +154,11 @@ specification:
         default: "false"
         validations: []
       - name: sdk.batch.delay
-        description: Maximum delay before an incomplete batch is read from the source.
+        description: |-
+          Maximum delay before an incomplete batch is read from the source. 0
+          returns what is already queued without waiting.
         type: duration
-        default: "0"
+        default: 0s
         validations: []
       - name: sdk.batch.size
         description: Maximum size of batch before it gets read from the source.
@@ -363,7 +365,7 @@ specification:
       - name: sdk.record.format
         description: |-
           The format of the output record. See the Conduit documentation for a full
-          list of supported formats (https://conduit.io/docs/using/connectors/configuration-parameters/output-format).
+          list of supported formats (https://conduitdata.io/docs/using/connectors/configuration-parameters/output-format).
         type: string
         default: opencdc/json
         validations: []

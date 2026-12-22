@@ -45,8 +45,8 @@ func New(
 	batchSize int,
 	snapshot bool,
 	pos opencdc.Position,
-) (*Iterator, error) {
-	it := &Iterator{
+) (it *Iterator, err error) {
+	it = &Iterator{
 		table:   table,
 		columns: columns,
 		keys:    keys,
@@ -57,6 +57,14 @@ func New(
 	if err != nil {
 		return nil, fmt.Errorf("create snowflake repository: %w", err)
 	}
+
+	// The SDK does not call Teardown after a failed Open (and a cancelled Open
+	// is one), so the connection must not outlive a failed New.
+	defer func() {
+		if err != nil {
+			_ = snowflake.Close()
+		}
+	}()
 
 	// prepare CDC for the first connector run.
 	if pos == nil {

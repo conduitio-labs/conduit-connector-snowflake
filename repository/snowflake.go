@@ -16,6 +16,8 @@ package repository
 
 import (
 	"context"
+	"database/sql"
+	"errors"
 	"fmt"
 	"reflect"
 	"strings"
@@ -55,9 +57,16 @@ func Connect(ctx context.Context, connectionData string) (*Snowflake, error) {
 	return &Snowflake{conn: conn}, nil
 }
 
-// Close conn.
+// Close conn. A connection that is already closed is not an error: the SDK
+// cancels a blocked statement before Teardown, and the driver reports a
+// cancelled statement as a bad connection, which database/sql closes. Teardown
+// must still succeed in that case.
 func (s *Snowflake) Close() error {
-	return s.conn.Close()
+	if err := s.conn.Close(); err != nil && !errors.Is(err, sql.ErrConnDone) {
+		return err
+	}
+
+	return nil
 }
 
 // GetRows get rows with columns offset from table.
@@ -264,7 +273,6 @@ func (s *Snowflake) GetMaxValue(ctx context.Context, table, orderingColumn strin
 func (s *Snowflake) GetPrimaryKeys(ctx context.Context, table string) ([]string, error) {
 	var columns []string
 
-	//nolint:sqlclosecheck // false positive https://github.com/ryanrolds/sqlclosecheck/issues/35
 	rows, err := s.conn.QueryxContext(ctx, fmt.Sprintf(queryGetPrimaryKeys, table))
 	if err != nil {
 		return nil, fmt.Errorf("query get max value: %w", err)
@@ -368,5 +376,5 @@ func buildAddTimestampColumn(table, column string) string {
 }
 
 func isNil(v interface{}) bool {
-	return v == nil || (reflect.ValueOf(v).Kind() == reflect.Ptr && reflect.ValueOf(v).IsNil())
+	return v == nil || (reflect.ValueOf(v).Kind() == reflect.Pointer && reflect.ValueOf(v).IsNil())
 }

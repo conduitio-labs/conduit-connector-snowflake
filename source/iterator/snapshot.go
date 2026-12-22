@@ -17,6 +17,7 @@ package iterator
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"strings"
 	"time"
@@ -160,14 +161,16 @@ func (i *snapshotIterator) Next(_ context.Context) (opencdc.Record, error) {
 
 // Stop shutdown iterator.
 func (i *snapshotIterator) Stop() error {
+	var rowsErr error
 	if i.rows != nil {
-		err := i.rows.Close()
-		if err != nil {
-			return fmt.Errorf("close rows: %w", err)
+		if err := i.rows.Close(); err != nil {
+			rowsErr = fmt.Errorf("close rows: %w", err)
 		}
 	}
 
-	return i.snowflake.Close()
+	// Close the connection even when closing the rows failed, so a failed
+	// Teardown does not leak it.
+	return errors.Join(rowsErr, i.snowflake.Close())
 }
 
 // Ack check if record with position was recorded.
