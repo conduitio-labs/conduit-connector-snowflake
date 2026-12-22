@@ -13,7 +13,7 @@ require (
 	github.com/hamba/avro/v2 v2.31.0
 	github.com/huandu/go-sqlbuilder v1.47.2
 	github.com/jmoiron/sqlx v1.4.0
-	github.com/klauspost/compress v1.20.3
+	github.com/klauspost/compress v1.21.0
 	github.com/matryer/is v1.4.1
 	github.com/snowflakedb/gosnowflake v1.19.1
 	github.com/stretchr/testify v1.12.1
